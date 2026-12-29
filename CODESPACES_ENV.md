@@ -9,8 +9,8 @@
 - 現在のCodespaceにはJava 8、GNU Screen、playitエージェント実行ファイル `playitd` が入っています。
 - Forgeサーバー本体JARと依存ライブラリはインストール済みです。ForgeインストーラーJARも残しています。
 - `server/mods/` は空（`.gitkeep` のみ）で、MODやMODパックはまだ導入されていません。
-- MinecraftサーバーとplayitのScreenセッションはいずれもなく、サーバーは現在起動していません。テンプレート用にワールドや生成ログ・設定類を削除済みです。
-- 直近のplayit起動ログでは `account_status="email_not_verified"`、トンネル数0が報告されました。公開運用の前にplayit.ggのメール認証とTCP `25565` トンネルを確認してください。ログ自体はクリーンアップで削除済みです。
+- Minecraftサーバーとplayitのプロセスは現在停止中です。Screenには停止済みのplayitセッション記録が残っています。
+- 現在の `server/playit.log` には `email_not_verified` が記録されています。公開運用の前にplayit.ggのメール認証とTCP `25565` トンネルを確認してください。
 - 現在のサーバー設定はオンライン認証有効、ホワイトリスト無効です。公開トンネルを使う場合は、参加者を登録してから公開する運用にしてください。
 
 ## リポジトリの状態
@@ -18,13 +18,13 @@
 - リポジトリ: `inanezu/MCServer-Forge1.16.5`
 - ワークスペース: `/workspaces/MCServer-Forge1.16.5`
 - 確認時のブランチ: `main`
-- 確認時のHEAD: `ba78db4`
-- 確認時のGit作業ツリー: `start.sh` と `server/server.properties` に未コミット変更があります。`server.properties` はForgeサーバー起動時に既定値・書式が更新されたものです。内容を確認せず破棄しないでください。
+- 確認時のHEAD: `cf6ffe7`（2026-12-29）
+- この文書の更新開始時、Git作業ツリーに変更はありませんでした。
 - このリポジトリはJavaのMOD開発プロジェクトではなく、Forgeサーバーの起動テンプレートです。Gradle/Mavenのサーバー用ビルドプロジェクトはありません。
 
 ### 主なファイル
 
-- `devcontainer.json` と `.devcontainer/devcontainer.json`: Codespaces / Dev Container設定。内容は同じです。変更する際は両方を揃え、コンテナーを再ビルドしてください。
+- `devcontainer.json` と `.devcontainer/devcontainer.json`: Codespaces / Dev Container設定。確認時点では内容は同じです。変更する際は両方を揃え、コンテナーを再ビルドしてください。
 - `start.sh`: ForgeサーバーとplayitをScreenで起動するPOSIX shellスクリプト。
 - `初回起動.txt`: 日本語の初回起動手順。
 - `server/forge-1.16.5-36.2.42-installer.jar`: リポジトリに含まれるForgeインストーラー（約7.5 MB）。
@@ -32,16 +32,16 @@
 - `server/mods/`: 追加MODの配置先。現状は空です。
 - `server/server.properties`: ゲーム・ネットワーク設定。
 - `server/eula.txt`: 現状 `eula=true`。EULAへの同意が適切に済んでいることを運用者が確認してください。
-- `server/ops.json`: 現状は2人のオペレーターが登録されています。識別情報はこの文書には転記していません。
+- `server/ops.json`: オペレーター設定ファイルです。プレイヤー識別情報はこの文書には転記しません。
 - `server/usercache.json`: 存在し、プレイヤー識別情報を含む可能性があります。
 - `server/whitelist.json`, `server/banned-players.json`, `server/banned-ips.json`: 現状はいずれも空です。
 
-`start.sh` とForgeインストーラーはGit上で実行ビットなし（mode `100644`）です。初回起動手順どおり、リポジトリのルートで `chmod +x start.sh` を実行してから起動してください。
+Git上では `start.sh` に実行ビットがあります（mode `100755`）。Forgeインストーラーは実行ビットなし（mode `100644`）です。
 
 ## 現在のCodespace（確認時点）
 
 - Codespaces上で動作しています。OSはUbuntu 26.04.1 LTS、アーキテクチャはx86_64です。
-- カーネル表示: Linux 6.8.0-1073-azure。
+- カーネル表示: Linux 6.8.0-1073-azure（build `#82~22.04.1-Ubuntu`）。
 - Java: Eclipse Temurin OpenJDK `1.8.0_514`（64-bit Server VM）。
 - GNU Screen: `4.09.01`。
 - playit実行ファイル: `playitd` がPATH上にあります。
@@ -53,12 +53,12 @@
 
 ### 起動・インストール状況
 
-直近の起動確認後、テンプレートとして再利用しやすいよう生成データをクリーンアップしました。現在の状態:
+確認時点の状態:
 
 - Forgeサーバー本体JAR `server/forge-1.16.5-36.2.42.jar` と `server/libraries/` は存在します。
 - `server/world/`、`server/logs/`、`server/config/`、`server/defaultconfigs/` はありません。新しいワールドや必要な生成設定は次回起動時に作成されます。
-- `server/minecraft_server.1.16.5.jar`（インストーラーが生成したvanilla jar）と `server/playit.log` は削除済みです。
-- `minecraft` / `playit` Screenセッションはなく、両プロセスとも停止しています。
+- `server/minecraft_server.1.16.5.jar`（インストーラーが生成するvanilla jar）はありません。`server/playit.log` は存在し、Git管理対象です。確認時のログには `email_not_verified` が記録されていました。playit.ggのメール認証状態とトンネル設定を確認してください。
+- Minecraftサーバーとplayitのプロセスは停止しています。Screenには停止済みの `playit` セッション記録が残っていますが、稼働中のセッションではありません。
 - `server/mods/` にあるのは `.gitkeep` だけです。
 
 Forge本体・ライブラリは残っているため、次回の起動では通常それらを再ダウンロードしません。ワールド生成と初回サーバー設定には引き続き時間がかかります。
@@ -81,7 +81,6 @@ Forge本体・ライブラリは残っているため、次回の起動では通
 リポジトリのルートから次を実行します。
 
 ```sh
-chmod +x start.sh
 ./start.sh
 ```
 
@@ -139,11 +138,11 @@ playitの公開アドレスを使うなら、信頼できる参加者を `whitel
 
 ## Git管理とデータ保護
 
-`.gitignore` はワールド（`world` / `world_nether` / `world_the_end`）、ログ、キャッシュ、ライブラリ、バージョン情報、クラッシュレポート、Forgeインストーラーログ、生成されるForgeサーバーJARを除外します。生成データを追加する前に、必ず `.gitignore` を確認してください。
+`.gitignore` はワールド（`world` / `world_nether` / `world_the_end`）、`logs/` ディレクトリ、キャッシュ、ライブラリ、バージョン情報、クラッシュレポート、Forgeインストーラーログ、生成されるForgeサーバーJARを除外します。`server/playit.log` は現在Git管理対象で、確認時点で存在します。生成データを追加する前に、必ず `.gitignore` とGitの追跡状態を確認してください。
 
 一方、`server/ops.json`、`server/usercache.json`、`server/server.properties`、`server/eula.txt` など一部のプレイヤー状態・運用設定ファイルは現在Git管理対象です。プレイヤー名・UUIDや秘密情報を含む差分を共有・コミットしないようにし、管理対象に含める必要がないデータは運用方針を確認してください。既存のワールド、ログ、プレイヤー状態、設定を明示的な依頼なしに削除しないでください。
 
-今回のテンプレート用クリーンアップでは生成ワールド、ログ、`config/`、`defaultconfigs/`、生成vanilla jar、playitログを削除し、Forgeサーバー本体・ライブラリと既存の運用設定ファイルは保持しました。`server/server.properties` は起動時にForgeが更新した変更を含むため、無断で初期化しないでください。
+確認時点ではワールド、`logs/`、`config/`、`defaultconfigs/`、生成vanilla jarはありません。Forgeサーバー本体・ライブラリ、運用設定ファイル、`server/playit.log` は存在します。`server/server.properties` は運用設定なので、無断で初期化しないでください。
 
 ## 次の作業者 / LLM向け注意
 
