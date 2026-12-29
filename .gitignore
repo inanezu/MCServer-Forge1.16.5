@@ -1,0 +1,12 @@
+server/world/
+server/world_nether/
+server/world_the_end/
+*.zip
+*.tar.gz
+server/logs/
+server/cache/
+server/libraries/
+server/versions/
+server/crash-reports/
+server/*-installer.jar.log
+server/forge-1.16.5-36.2.42.jar
