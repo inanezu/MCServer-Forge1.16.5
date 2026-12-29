@@ -36,7 +36,7 @@ if [ ! -f "$FORGE_JAR" ]; then
 fi
 
 if ! screen -list | grep -q '\.playit[[:space:]]'; then
-    screen -dmS playit playitd --secret="$PLAYIT_SECRET" || {
+    screen -dmS playit playitd --secret="$PLAYIT_SECRET" --socket-path=/tmp/playit.sock --log-path="$PWD/playit.log" || {
         echo "Failed to start the playit agent." >&2
         exit 1
     }
