@@ -8,5 +8,5 @@
       "installGradle": "false"
     }
   },
-  "postCreateCommand": "sudo apt update && sudo apt install -y screen"
+  "postCreateCommand": "sudo apt update && sudo apt install -y screen curl gnupg && bash -o pipefail -c 'curl -fsSL https://playit-cloud.github.io/ppa/key.gpg | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/playit.gpg >/dev/null' && echo 'deb [signed-by=/etc/apt/trusted.gpg.d/playit.gpg] https://playit-cloud.github.io/ppa/data ./' | sudo tee /etc/apt/sources.list.d/playit-cloud.list >/dev/null && sudo apt update && sudo apt install -y playit"
 }

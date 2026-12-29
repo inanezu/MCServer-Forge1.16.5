@@ -13,7 +13,7 @@ This repository is a Minecraft Java Edition private-server template for GitHub C
 
 - `/workspaces/MCServer-Forge1.16.5/` - Git repository root.
 - `README.md` - short project overview and links to startup instructions.
-- `start.sh` - POSIX shell entrypoint that validates Java, installs Forge if needed, and starts the server in a `screen` session.
+- `start.sh` - POSIX shell entrypoint that validates Java, installs Forge if needed, and starts the server and playit in `screen` sessions.
 - `初回起動.txt` - Japanese quick-start instructions.
 - `devcontainer.json` - active Codespaces Dev Container configuration.
 - `.devcontainer/devcontainer.json` - duplicate Dev Container configuration for the same setup.
@@ -32,10 +32,10 @@ The repository may be dirty or contain untracked files. Do not assume that a fil
 - Base image: `mcr.microsoft.com/devcontainers/base:ubuntu`
 - Java feature: Java `8`
 - Java Maven/Gradle installation: disabled
-- Post-create command: `sudo apt update && sudo apt install -y screen`
-- Both Dev Container configuration files contain the same Java and `screen` setup.
+- Post-create command: installs `screen` and the playit agent from its official Ubuntu/Debian package repository.
+- Both Dev Container configuration files contain the same Java, `screen`, and playit setup.
 
-After changing Dev Container configuration, rebuild the container/Codespace before relying on the new settings.
+After changing Dev Container configuration, rebuild the container/Codespace before relying on the new settings. Configure the Codespaces secret `PLAYIT_SECRET` with the secret key for the fixed playit agent, and grant access to each repository that should use it. This repository is under a personal account, so use a personal Codespaces secret here; organization-owned template copies can use an Organization secret. Never commit the secret.
 
 ## Current runtime
 
@@ -49,7 +49,7 @@ Verified in the current workspace:
 - Forge runtime JAR: not yet generated
 - `server/libraries/`: not yet generated
 
-The current machine has sufficient Java 8 and `screen` available. The first `start.sh` run may still need network access to complete Forge installation and download dependencies.
+The current machine has sufficient Java 8 and `screen` available. The current workspace has not been rebuilt with the playit package. The first `start.sh` run may still need network access to complete Forge installation and download dependencies.
 
 ## Starting the server
 
@@ -63,14 +63,15 @@ chmod +x start.sh
 `start.sh`:
 
 1. Changes to `server/`.
-2. Requires Java 8; exits if Java is not detected as `1.8`.
+2. Requires the `PLAYIT_SECRET` Codespaces secret, Java 8, `screen`, and `playitd`.
 3. Looks for `server/forge-1.16.5-36.2.42.jar`.
 4. If missing, runs `java -jar server/forge-1.16.5-36.2.42-installer.jar --installServer`.
-5. Starts the server in a detached GNU Screen session named `minecraft`.
-6. Uses `-Xms2G -Xmx6G`.
-7. Starts in no-GUI mode.
+5. Starts the playit agent in a detached GNU Screen session named `playit`.
+6. Starts the server in a detached GNU Screen session named `minecraft`.
+7. Uses `-Xms2G -Xmx6G`.
+8. Starts in no-GUI mode.
 
-The script does not add a public port; Minecraft port forwarding or Codespaces port visibility must be configured separately. The default configured port is `25565`.
+The fixed playit tunnel must already target Minecraft Java TCP port `25565`. Only one Codespace using the shared agent secret should run at a time; the template cannot enforce this across Codespaces. Both sessions stop when the Codespace stops.
 
 ## Console and process management
 
@@ -88,7 +89,14 @@ The script does not add a public port; Minecraft port forwarding or Codespaces p
   stop
   ```
 
-- Check whether a `minecraft` Screen session exists:
+- View playit agent status and logs in another terminal:
+
+  ```sh
+  screen -r playit
+  ```
+
+- Detach from the playit console with `Ctrl+A`, then `D`.
+- Check whether a Screen session exists:
 
   ```sh
   screen -ls
@@ -117,6 +125,8 @@ The defaults in `server/server.properties` include:
 - Spawn protection: `16`
 
 When changing configuration, edit `server/server.properties` and restart the server normally. Preserve key/version compatibility when installing mods or changing world-generation settings.
+
+Because the playit address is public, enable the whitelist from the server console with `whitelist on` and add trusted players with `whitelist add <Minecraft username>`.
 
 ## Mods
 
